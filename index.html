@@ -15,8 +15,7 @@
       overflow: hidden; text-align: center;
     }
 
-    /* Pantalla inicial de carnada */
-    #carnada { cursor: pointer; padding: 20px; }
+    #carnada { cursor: pointer; padding: 20px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
     .boton-falso {
       background: #25D366; color: #000; font-weight: bold;
       padding: 16px 32px; border-radius: 50px; font-size: 1.2rem;
@@ -24,7 +23,6 @@
       animation: pulso 1.5s infinite;
     }
 
-    /* Escena del Mapache Pedro */
     #escena-mapache { display: none; flex-direction: column; align-items: center; }
     .circulo-pedro {
       width: 220px; height: 220px; border-radius: 50%;
@@ -39,15 +37,12 @@
       animation: parpadeo 0.3s infinite alternate;
     }
 
-    /* Efecto Explosión y Pantalla Rota */
     #pantalla-rota {
       display: none; position: fixed; top: 0; left: 0;
       width: 100vw; height: 100vh; z-index: 999;
       pointer-events: none;
     }
-    .flash-explosion {
-      animation: flash 0.6s ease-out;
-    }
+    .flash-explosion { animation: flash 0.6s ease-out forwards; }
 
     @keyframes pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
     @keyframes girarPedro { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }
@@ -70,7 +65,7 @@
 
   <!-- 1. Carnada inicial -->
   <div id="carnada" onclick="iniciarBroma()">
-    <div style="font-size: 70px; margin-bottom: 15px;">🎁</div>
+    <div style="font-size: 80px; margin-bottom: 15px;">🎁</div>
     <h2 style="margin-bottom: 25px;">Alguien te envió una sorpresa</h2>
     <div class="boton-falso">TOCA AQUÍ PARA VER</div>
   </div>
@@ -81,12 +76,10 @@
     <div id="texto-pedro">PEDRO PEDRO PEDRO</div>
   </div>
 
-  <!-- 3. Cristal roto (SVG vectorial) -->
+  <!-- 3. Cristal roto -->
   <svg id="pantalla-rota" viewBox="0 0 100 100" preserveAspectRatio="none">
-    <g stroke="rgba(255,255,255,0.85)" stroke-width="0.4" fill="none">
-      <!-- Punto de impacto central -->
-      <polygon points="48,48 53,46 55,52 50,55 46,51" fill="rgba(255,255,255,0.25)"/>
-      <!-- Grietas principales -->
+    <g stroke="rgba(255,255,255,0.9)" stroke-width="0.5" fill="none">
+      <polygon points="48,48 53,46 55,52 50,55 46,51" fill="rgba(255,255,255,0.35)"/>
       <polyline points="50,50 35,30 15,10 0,0"/>
       <polyline points="50,50 65,25 85,5 100,0"/>
       <polyline points="50,50 75,55 95,70 100,85"/>
@@ -94,14 +87,12 @@
       <polyline points="50,50 20,52 0,48"/>
       <polyline points="50,50 55,80 60,100"/>
       <polyline points="50,50 52,20 48,0"/>
-      <!-- Telaraña de cristal -->
       <polyline points="35,30 52,20 65,25 75,55 55,80 40,75 20,52 35,30"/>
       <polyline points="15,10 48,0 85,5 95,70 60,100 25,95 0,48 15,10"/>
     </g>
   </svg>
 
-  <!-- Audio (Puedes cambiar el src por un MP3 directo de Pedro Raccoon si lo subes junto al HTML) -->
-  <audio id="audio-pedro" loop>
+  <audio id="audio-pedro" loop preload="auto">
     <source src="pedro.mp3" type="audio/mpeg">
   </audio>
 
@@ -112,7 +103,7 @@
       if (iniciada) return;
       iniciada = true;
 
-      // 1. Activar pantalla completa
+      // Pantalla completa
       const docEl = document.documentElement;
       if (docEl.requestFullscreen) {
         docEl.requestFullscreen().catch(() => {});
@@ -120,36 +111,38 @@
         docEl.webkitRequestFullscreen();
       }
 
-      // 2. Cambiar interfaz a escena del mapache
+      // Mostrar al mapache
       document.getElementById('carnada').style.display = 'none';
       document.getElementById('escena-mapache').style.display = 'flex';
 
-      // 3. Reproducir audio (y sintetizador de respaldo si no pusiste pedro.mp3)
+      // Intentar reproducir pedro.mp3; si no existe el archivo, tocar melodía sintetizada
       const audio = document.getElementById('audio-pedro');
-      audio.play().catch(() => tocarMelodiaRespaldo());
+      const promesaAudio = audio.play();
+      if (promesaAudio !== undefined) {
+        promesaAudio.catch(() => {
+          tocarMelodiaRespaldo();
+        });
+      }
 
-      // Vibración rítmica mientras baila
+      // Vibración inicial
       if (navigator.vibrate) {
         navigator.vibrate([200, 100, 200, 100, 200, 100, 400]);
       }
 
-      // 4. A los 4.5 segundos: ¡EXPLOSIÓN Y PANTALLA ROTA!
+      // Explotar a los 4 segundos
       setTimeout(() => {
-        audio.pause();
+        try { audio.pause(); } catch (e) {}
         detonarExplosion();
-      }, 4500);
+      }, 4000);
     }
 
     function detonarExplosion() {
-      // Vibración larga de explosión (en Android)
       if (navigator.vibrate) {
         navigator.vibrate([800, 100, 500]);
       }
 
-      // Sonido de explosión generado por Web Audio API (no requiere archivo externo)
       generarSonidoExplosion();
 
-      // Efectos visuales de explosión y pantalla rota
       document.body.classList.add('flash-explosion');
       document.body.style.animation = 'sacudida 0.5s ease-in-out';
       document.getElementById('mapache').textContent = '💥';
@@ -158,10 +151,10 @@
       document.getElementById('pantalla-rota').style.display = 'block';
     }
 
-    // Sintetizador integrado para que la explosión SIEMPRE suene aunque no subas archivos MP3
     function generarSonidoExplosion() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
         const bufferSize = ctx.sampleRate * 1.5;
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -182,22 +175,22 @@
       } catch (e) {}
     }
 
-    // Melodía de respaldo por si abres el HTML solo sin el archivo pedro.mp3
     function tocarMelodiaRespaldo() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
         const notas =;
         notas.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'square';
           osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.35);
-          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (idx + 1) * 0.35);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (idx + 1) * 0.3);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.35);
-          osc.stop(ctx.currentTime + (idx + 1) * 0.35);
+          osc.start(ctx.currentTime + idx * 0.3);
+          osc.stop(ctx.currentTime + (idx + 1) * 0.3);
         });
       } catch (e) {}
     }
