@@ -15,7 +15,10 @@
       overflow: hidden; text-align: center;
     }
 
-    #carnada { cursor: pointer; padding: 20px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    #carnada {
+      cursor: pointer; padding: 20px; width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
     .boton-falso {
       background: #25D366; color: #000; font-weight: bold;
       padding: 16px 32px; border-radius: 50px; font-size: 1.2rem;
@@ -64,7 +67,7 @@
 <body>
 
   <!-- 1. Carnada inicial -->
-  <div id="carnada" onclick="iniciarBroma()">
+  <div id="carnada">
     <div style="font-size: 80px; margin-bottom: 15px;">🎁</div>
     <h2 style="margin-bottom: 25px;">Alguien te envió una sorpresa</h2>
     <div class="boton-falso">TOCA AQUÍ PARA VER</div>
@@ -99,14 +102,14 @@
   <script>
     let iniciada = false;
 
-    function iniciarBroma() {
+    document.getElementById('carnada').addEventListener('click', function() {
       if (iniciada) return;
       iniciada = true;
 
       // Pantalla completa
       const docEl = document.documentElement;
       if (docEl.requestFullscreen) {
-        docEl.requestFullscreen().catch(() => {});
+        docEl.requestFullscreen().catch(function() {});
       } else if (docEl.webkitRequestFullscreen) {
         docEl.webkitRequestFullscreen();
       }
@@ -115,30 +118,30 @@
       document.getElementById('carnada').style.display = 'none';
       document.getElementById('escena-mapache').style.display = 'flex';
 
-      // Intentar reproducir pedro.mp3; si no existe el archivo, tocar melodía sintetizada
+      // Intentar reproducir pedro.mp3; si no existe, tocar melodía sintetizada
       const audio = document.getElementById('audio-pedro');
       const promesaAudio = audio.play();
       if (promesaAudio !== undefined) {
-        promesaAudio.catch(() => {
+        promesaAudio.catch(function() {
           tocarMelodiaRespaldo();
         });
       }
 
       // Vibración inicial
       if (navigator.vibrate) {
-        navigator.vibrate([200, 100, 200, 100, 200, 100, 400]);
+        navigator.vibrate(400);
       }
 
       // Explotar a los 4 segundos
-      setTimeout(() => {
+      setTimeout(function() {
         try { audio.pause(); } catch (e) {}
         detonarExplosion();
       }, 4000);
-    }
+    });
 
     function detonarExplosion() {
       if (navigator.vibrate) {
-        navigator.vibrate([800, 100, 500]);
+        navigator.vibrate(1000);
       }
 
       generarSonidoExplosion();
@@ -179,8 +182,8 @@
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
-        const notas =;
-        notas.forEach((freq, idx) => {
+        const notas = new Array(440, 440, 440, 349, 523, 440, 349, 523, 440);
+        notas.forEach(function(freq, idx) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'square';
