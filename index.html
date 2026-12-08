@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>⚠️ Tienes un mensaje nuevo</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background-color: #0f0f0f; color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      overflow: hidden; text-align: center;
+    }
+
+    /* Pantalla inicial de carnada */
+    #carnada { cursor: pointer; padding: 20px; }
+    .boton-falso {
+      background: #25D366; color: #000; font-weight: bold;
+      padding: 16px 32px; border-radius: 50px; font-size: 1.2rem;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+      animation: pulso 1.5s infinite;
+    }
+
+    /* Escena del Mapache Pedro */
+    #escena-mapache { display: none; flex-direction: column; align-items: center; }
+    .circulo-pedro {
+      width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle, #ff007f, #7928ca);
+      display: flex; justify-content: center; align-items: center;
+      font-size: 130px; box-shadow: 0 0 40px #ff007f;
+      animation: girarPedro 1.2s linear infinite;
+    }
+    #texto-pedro {
+      margin-top: 25px; font-size: 2rem; font-weight: 900;
+      letter-spacing: 2px; text-transform: uppercase;
+      animation: parpadeo 0.3s infinite alternate;
+    }
+
+    /* Efecto Explosión y Pantalla Rota */
+    #pantalla-rota {
+      display: none; position: fixed; top: 0; left: 0;
+      width: 100vw; height: 100vh; z-index: 999;
+      pointer-events: none;
+    }
+    .flash-explosion {
+      animation: flash 0.6s ease-out;
+    }
+
+    @keyframes pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    @keyframes girarPedro { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }
+    @keyframes parpadeo { from { color: #fff; } to { color: #ffeb3b; } }
+    @keyframes flash {
+      0% { background-color: #ffffff; }
+      30% { background-color: #ff3d00; }
+      100% { background-color: #050505; }
+    }
+    @keyframes sacudida {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-15px, 10px); }
+      40% { transform: translate(15px, -10px); }
+      60% { transform: translate(-10px, -15px); }
+      80% { transform: translate(10px, 15px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Carnada inicial -->
+  <div id="carnada" onclick="iniciarBroma()">
+    <div style="font-size: 70px; margin-bottom: 15px;">🎁</div>
+    <h2 style="margin-bottom: 25px;">Alguien te envió una sorpresa</h2>
+    <div class="boton-falso">TOCA AQUÍ PARA VER</div>
+  </div>
+
+  <!-- 2. Mapache girando -->
+  <div id="escena-mapache">
+    <div class="circulo-pedro" id="mapache">🦝</div>
+    <div id="texto-pedro">PEDRO PEDRO PEDRO</div>
+  </div>
+
+  <!-- 3. Cristal roto (SVG vectorial) -->
+  <svg id="pantalla-rota" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <g stroke="rgba(255,255,255,0.85)" stroke-width="0.4" fill="none">
+      <!-- Punto de impacto central -->
+      <polygon points="48,48 53,46 55,52 50,55 46,51" fill="rgba(255,255,255,0.25)"/>
+      <!-- Grietas principales -->
+      <polyline points="50,50 35,30 15,10 0,0"/>
+      <polyline points="50,50 65,25 85,5 100,0"/>
+      <polyline points="50,50 75,55 95,70 100,85"/>
+      <polyline points="50,50 40,75 25,95 10,100"/>
+      <polyline points="50,50 20,52 0,48"/>
+      <polyline points="50,50 55,80 60,100"/>
+      <polyline points="50,50 52,20 48,0"/>
+      <!-- Telaraña de cristal -->
+      <polyline points="35,30 52,20 65,25 75,55 55,80 40,75 20,52 35,30"/>
+      <polyline points="15,10 48,0 85,5 95,70 60,100 25,95 0,48 15,10"/>
+    </g>
+  </svg>
+
+  <!-- Audio (Puedes cambiar el src por un MP3 directo de Pedro Raccoon si lo subes junto al HTML) -->
+  <audio id="audio-pedro" loop>
+    <source src="pedro.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    let iniciada = false;
+
+    function iniciarBroma() {
+      if (iniciada) return;
+      iniciada = true;
+
+      // 1. Activar pantalla completa
+      const docEl = document.documentElement;
+      if (docEl.requestFullscreen) {
+        docEl.requestFullscreen().catch(() => {});
+      } else if (docEl.webkitRequestFullscreen) {
+        docEl.webkitRequestFullscreen();
+      }
+
+      // 2. Cambiar interfaz a escena del mapache
+      document.getElementById('carnada').style.display = 'none';
+      document.getElementById('escena-mapache').style.display = 'flex';
+
+      // 3. Reproducir audio (y sintetizador de respaldo si no pusiste pedro.mp3)
+      const audio = document.getElementById('audio-pedro');
+      audio.play().catch(() => tocarMelodiaRespaldo());
+
+      // Vibración rítmica mientras baila
+      if (navigator.vibrate) {
+        navigator.vibrate([200, 100, 200, 100, 200, 100, 400]);
+      }
+
+      // 4. A los 4.5 segundos: ¡EXPLOSIÓN Y PANTALLA ROTA!
+      setTimeout(() => {
+        audio.pause();
+        detonarExplosion();
+      }, 4500);
+    }
+
+    function detonarExplosion() {
+      // Vibración larga de explosión (en Android)
+      if (navigator.vibrate) {
+        navigator.vibrate([800, 100, 500]);
+      }
+
+      // Sonido de explosión generado por Web Audio API (no requiere archivo externo)
+      generarSonidoExplosion();
+
+      // Efectos visuales de explosión y pantalla rota
+      document.body.classList.add('flash-explosion');
+      document.body.style.animation = 'sacudida 0.5s ease-in-out';
+      document.getElementById('mapache').textContent = '💥';
+      document.getElementById('texto-pedro').textContent = '¡BOOM! SISTEMA DAÑADO';
+      document.getElementById('texto-pedro').style.color = '#ff1744';
+      document.getElementById('pantalla-rota').style.display = 'block';
+    }
+
+    // Sintetizador integrado para que la explosión SIEMPRE suene aunque no subas archivos MP3
+    function generarSonidoExplosion() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = ctx.sampleRate * 1.5;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.3));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(800, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 1.2);
+
+        noise.connect(filter);
+        filter.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    // Melodía de respaldo por si abres el HTML solo sin el archivo pedro.mp3
+    function tocarMelodiaRespaldo() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notas =;
+        notas.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (idx + 1) * 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.35);
+          osc.stop(ctx.currentTime + (idx + 1) * 0.35);
+        });
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
